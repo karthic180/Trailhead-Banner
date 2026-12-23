@@ -1,0 +1,42 @@
+name: Update Trailhead LinkedIn Banner
+
+on:
+  schedule:
+    # Runs at 08:00 UTC on the 1st of every month
+    - cron: '0 8 1 * *'
+  workflow_dispatch: # Allows manual 1-click run from GitHub UI
+
+permissions:
+  contents: write
+
+jobs:
+  build-banner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate banner PNG
+        run: npm run build
+
+      - name: Commit updated banner
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add output/linkedin-banner.png
+          git diff --staged --quiet || git commit -m "Update Trailhead banner ($(date +'%Y-%m-%d'))"
+          git push
+
+      - name: Upload artifact for quick download
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkedin-banner
+          path: output/linkedin-banner.png
