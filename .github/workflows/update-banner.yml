@@ -17,6 +17,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '22'
+          cache: ''
+          package-manager-cache: false
 
       - name: Install Puppeteer (isolated from Next.js app)
         run: npm install --no-save puppeteer
