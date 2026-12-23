@@ -1,7 +1,5 @@
-import AutoRefreshRunner from './AutoRefreshRunner';
-
 'use client';
-
+import AutoRefreshRunner from './AutoRefreshRunner';
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import { generateIssueTitle, generateIssueBody } from '../utils/issueUtils';
@@ -88,6 +86,7 @@ const MainPage = ({ fallbackCount = null }) => {
 
   return (
     <div className='container'>
+      <AutoRefreshRunner defaultUser='karthic2' intervalMs={3600000} />
       <AnnouncementBanner />
       <ProductionWarning />
       <GenerationCount
@@ -101,8 +100,8 @@ const MainPage = ({ fallbackCount = null }) => {
         onSubmit={handleImageSubmit}
         setMainError={setMainError}
         onValidationError={handleValidationError}
-        onGenerateStart={resetResult}
-      />
+        onGenerateStart={resetResult} 
+        />
       {loading && (
         <div className='loading-container'>
           <p>Generating the banner...</p>
