@@ -11,26 +11,30 @@ export default function AutoRefreshRunner({ defaultUser = 'karthic2', intervalMs
 
     const triggerBanner = () => {
       const textarea = document.querySelector('textarea[name="trailhead-username"]');
-      const form = textarea?.closest('form');
-      if (!textarea || !form) return;
+      if (!textarea) return;
 
-      // Update React's controlled textarea value properly
+      // Update React's controlled textarea value
       const nativeSetter = Object.getOwnPropertyDescriptor(
         window.HTMLTextAreaElement.prototype,
         'value'
       )?.set;
       nativeSetter?.call(textarea, targetUser);
+      textarea.dispatchEvent(new Event('change', { bubbles: true }));
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
 
+      // Wait 500ms for React state to update, then click the submit button directly
       setTimeout(() => {
-        form.requestSubmit();
-      }, 200);
+        const submitBtn = document.querySelector('button.submit-button, button[type="submit"]');
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.click();
+        }
+      }, 500);
     };
 
-    // Run 600ms after the page finishes loading
-    const initialTimer = setTimeout(triggerBanner, 600);
+    // Initial run 1 second after page load
+    const initialTimer = setTimeout(triggerBanner, 1000);
 
-    // Re-run automatically every hour (3,600,000 ms)
+    // Re-run automatically every hour
     const refreshTimer = setInterval(triggerBanner, intervalMs);
 
     return () => {
